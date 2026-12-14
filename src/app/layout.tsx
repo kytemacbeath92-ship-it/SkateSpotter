@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, DM_Sans } from "next/font/google";
-import AppShell from "@/components/AppShell";
 import "./globals.css";
 
 const display = Bebas_Neue({
@@ -37,9 +36,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>
-        <AppShell>{children}</AppShell>
-      </body>
+      <body className={`${display.variable} ${sans.variable} font-sans antialiased`}>{children}</body>
     </html>
   );
 }

@@ -6,7 +6,12 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const viewer = await requireViewer(request);
   if (viewer instanceof Response) return viewer;
-  return json({ name: viewer.name, simulated: viewer.simulated });
+  return json({
+    name: viewer.name,
+    email: viewer.email,
+    role: viewer.role,
+    auth: viewer.auth,
+  });
 }
 
 export async function POST(request: Request) {
@@ -26,5 +31,10 @@ export async function POST(request: Request) {
     return errorJson("Name must be at least 2 characters");
   }
   const saved = await setDisplayName(viewer.id, name);
-  return json({ name: saved, simulated: viewer.simulated });
+  return json({
+    name: saved,
+    email: viewer.email,
+    role: viewer.role,
+    auth: viewer.auth,
+  });
 }

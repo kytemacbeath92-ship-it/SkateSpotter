@@ -1,20 +1,71 @@
 import "server-only";
-import { requireIdentity } from "../../cursor/identity.js";
-import { sql } from "./db";
-import { clampText } from "./http";
+import { cookies } from "next/headers";
+import { readCookie } from "./auth/cookies";
+import { SESSION_COOKIE } from "./auth/paths";
+import { userFromSessionToken } from "./auth/local";
+import { errorJson } from "./http";
+import { ensureUser, setDisplayName as saveDisplayName, type Role } from "./roles";
+import { isSupabaseConfigured } from "./supabase/env";
+import { createSupabaseServerClient } from "./supabase/server";
 
 export type Viewer = {
   id: string;
   name: string;
-  simulated: boolean;
+  email: string;
+  role: Role;
+  auth: "supabase" | "local";
 };
 
+export async function getViewer(request?: Request): Promise<Viewer | null> {
+  if (isSupabaseConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) return null;
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+    const email = data.user.email?.trim().toLowerCase() ?? "";
+    const meta = data.user.user_metadata ?? {};
+    const name =
+      (typeof meta.display_name === "string" && meta.display_name) ||
+      (typeof meta.full_name === "string" && meta.full_name) ||
+      (typeof meta.name === "string" && meta.name) ||
+      email.split("@")[0] ||
+      "Skater";
+    const user = await ensureUser({ userId: data.user.id, name, email });
+    return {
+      id: user.userId,
+      name: user.displayName,
+      email: user.email,
+      role: user.role,
+      auth: "supabase",
+    };
+  }
+
+  const token = await sessionToken(request);
+  const user = await userFromSessionToken(token);
+  if (!user) return null;
+  return {
+    id: user.userId,
+    name: user.displayName,
+    email: user.email,
+    role: user.role,
+    auth: "local",
+  };
+}
+
+async function sessionToken(request?: Request): Promise<string> {
+  if (request) return readCookie(request.headers.get("cookie"), SESSION_COOKIE);
+  try {
+    const store = await cookies();
+    return store.get(SESSION_COOKIE)?.value ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export async function requireViewer(request: Request): Promise<Viewer | Response> {
-  const identity = await requireIdentity(request);
-  if (identity instanceof Response) return identity;
-  const fallback = identity.kind === "key" ? identity.name || "API" : identity.name || "Skater";
-  const name = await profileName(identity.sub, fallback);
-  return { id: identity.sub, name, simulated: Boolean(identity.simulated) };
+  const viewer = await getViewer(request);
+  if (!viewer) return errorJson("unauthorized", 401);
+  return viewer;
 }
 
 export async function requireSignedIn(request: Request): Promise<Response | null> {
@@ -23,20 +74,5 @@ export async function requireSignedIn(request: Request): Promise<Response | null
 }
 
 export async function setDisplayName(userId: string, name: string) {
-  const displayName = clampText(name, 40) || "Skater";
-  await sql(
-    `insert into profiles (user_id, display_name, updated_at)
-     values ($1, $2, now())
-     on conflict (user_id) do update set display_name = excluded.display_name, updated_at = now()`,
-    [userId, displayName],
-  );
-  return displayName;
-}
-
-async function profileName(userId: string, fallback: string) {
-  const rows = await sql<{ display_name: string }>(
-    "select display_name from profiles where user_id = $1",
-    [userId],
-  );
-  return rows[0]?.display_name?.trim() || fallback;
+  return saveDisplayName(userId, name);
 }

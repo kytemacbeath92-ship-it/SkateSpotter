@@ -1,13 +1,17 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { UserRound } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Shield, UserRound } from "lucide-react";
 import { api } from "@/lib/client/api";
 import type { Viewer } from "@/lib/types";
 
 export default function ScreenName() {
+  const router = useRouter();
   const [name, setName] = useState("Skater");
   const [draft, setDraft] = useState("");
+  const [role, setRole] = useState<Viewer["role"]>("user");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -17,6 +21,7 @@ export default function ScreenName() {
       .then((me) => {
         setName(me.name);
         setDraft(me.name);
+        setRole(me.role);
       })
       .catch(() => undefined);
   }, []);
@@ -40,8 +45,28 @@ export default function ScreenName() {
     }
   }
 
+  async function logout() {
+    setBusy(true);
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+    } catch {
+      // still leave
+    }
+    router.replace("/login");
+    router.refresh();
+  }
+
   return (
-    <div className="relative ml-auto shrink-0">
+    <div className="relative ml-auto flex shrink-0 items-center gap-2">
+      {role === "admin" ? (
+        <Link
+          href="/admin"
+          className="flex items-center gap-1 rounded-full border border-line bg-elev px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-gold"
+        >
+          <Shield size={14} />
+          Admin
+        </Link>
+      ) : null}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -80,6 +105,14 @@ export default function ScreenName() {
               Close
             </button>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            disabled={busy}
+            className="mt-2 min-h-10 w-full rounded-full border border-line text-sm text-mute disabled:opacity-60"
+          >
+            Log out
+          </button>
         </form>
       ) : null}
     </div>
