@@ -36,9 +36,22 @@ export type Comment = {
   createdAt: string;
 };
 
+export type Role = "user" | "admin";
+
 export type Viewer = {
   name: string;
-  simulated: boolean;
+  email: string;
+  role: Role;
+  auth: "supabase" | "local";
+};
+
+export type AdminUser = {
+  userId: string;
+  displayName: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+  isYou: boolean;
 };
 
 export type RouteInfo = {
