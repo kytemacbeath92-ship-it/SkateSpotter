@@ -1,0 +1,9 @@
+{
+  "name": "Leapstone",
+  "short_name": "Leapstone",
+  "display": "standalone",
+  "start_url": "./",
+  "background_color": "#1b2430",
+  "theme_color": "#1b2430",
+  "description": "Original pocket platformer. Jump, stomp, and race for the crystal."
+}

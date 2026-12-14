@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Leapstone" />
+    <meta name="theme-color" content="#1b2430" />
+    <meta
+      name="description"
+      content="Leapstone is an original pocket platformer. Jump, stomp, and race for the crystal."
+    />
+    <title>Leapstone</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%231b2430' width='32' height='32' rx='6'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23ffb24a'/%3E%3Crect x='10' y='18' width='12' height='4' rx='2' fill='%232ec4b6'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="Leapstone game"></canvas>
+
+      <header id="hud" hidden>
+        <div class="hud-block">
+          <span class="hud-label">Score</span>
+          <strong id="hudScore">000000</strong>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">Glints</span>
+          <strong id="hudCoins">00</strong>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">Ridge</span>
+          <strong id="hudWorld">1-1</strong>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">Pips</span>
+          <strong id="hudLives">×5</strong>
+        </div>
+        <button id="btnPause" type="button" aria-label="Pause">II</button>
+      </header>
+
+      <div id="controls" hidden>
+        <div class="dpad" aria-hidden="true">
+          <button id="btnLeft" type="button" aria-label="Move left">◀</button>
+          <button id="btnRight" type="button" aria-label="Move right">▶</button>
+        </div>
+        <button id="btnJump" type="button" aria-label="Jump">
+          <span>JUMP</span>
+        </button>
+      </div>
+      <p id="rotateHint" class="rotate-hint" hidden>Turn sideways for a wider view</p>
+
+      <section id="overlay" class="overlay title">
+        <div class="card">
+          <p class="eyebrow">Original pocket platformer</p>
+          <h1>Leapstone</h1>
+          <p class="tag">
+            Pip the scarf scout hops ridges, stomps grumps, and races for the
+            crystal. Built for thumbs.
+          </p>
+          <ul class="howto">
+            <li>Hold ◀ ▶ to run · JUMP to leap</li>
+            <li>Stomp grumps from above</li>
+            <li>Bump gold blocks · grab glints</li>
+          </ul>
+          <p class="best">Best <strong id="bestScore">0</strong></p>
+          <button id="btnStart" type="button">Play</button>
+          <p class="fineprint">
+            Original game and art. Not affiliated with Nintendo.
+          </p>
+        </div>
+      </section>
+    </div>
+    <script src="./game.js"></script>
+  </body>
+</html>
